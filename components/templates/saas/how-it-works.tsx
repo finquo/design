@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { FileInput, Rocket, Workflow } from "lucide-react";
-import Star4 from "@/components/stars/s4";
-import Star29 from "@/components/stars/s29";
+import Star4 from "#/stars/s4";
+import Star29 from "#/stars/s29";
 
 import { SectionStars } from "./decor-star";
 import SectionHeading from "./section-heading";

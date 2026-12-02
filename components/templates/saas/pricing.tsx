@@ -3,11 +3,11 @@
 import { cn } from "cn";
 import { Check } from "lucide-react";
 import { useState } from "react";
-import Star6 from "@/components/stars/s6";
-import Star15 from "@/components/stars/s15";
-import Star16 from "@/components/stars/s16";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Star6 from "#/stars/s6";
+import Star15 from "#/stars/s15";
+import Star16 from "#/stars/s16";
+import { Badge } from "#/ui/badge";
+import { Button } from "#/ui/button";
 import {
 	Card,
 	CardContent,
@@ -15,8 +15,8 @@ import {
 	CardFooter,
 	CardHeader,
 	CardTitle,
-} from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
+} from "#/ui/card";
+import { Switch } from "#/ui/switch";
 
 import { GRID_BACKGROUND, SectionStars, StarSticker } from "./decor-star";
 import SectionHeading from "./section-heading";

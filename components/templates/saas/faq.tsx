@@ -1,13 +1,13 @@
 import { cn } from "cn";
 import { MessageCircle } from "lucide-react";
-import Star22 from "@/components/stars/s22";
+import Star22 from "#/stars/s22";
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+} from "#/ui/accordion";
+import { Button } from "#/ui/button";
 
 import DecorStar, { GRID_BACKGROUND } from "./decor-star";
 import SectionHeading from "./section-heading";

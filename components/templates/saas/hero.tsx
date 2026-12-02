@@ -10,9 +10,9 @@ import {
 	TrendingDown,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import Star14 from "@/components/stars/s14";
-import Star26 from "@/components/stars/s26";
-import { Button } from "@/components/ui/button";
+import Star14 from "#/stars/s14";
+import Star26 from "#/stars/s26";
+import { Button } from "#/ui/button";
 
 import { GRID_BACKGROUND, SectionStars } from "./decor-star";
 

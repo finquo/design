@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import type { ComponentType, SVGProps } from "react";
-import Star14 from "@/components/stars/s14";
+import Star14 from "#/stars/s14";
 
 type StarComponent = ComponentType<
 	SVGProps<SVGSVGElement> & {

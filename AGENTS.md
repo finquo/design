@@ -5,22 +5,29 @@ Scope: the `design` workspace — the neobrutalism component kit (shadcn registr
 ## What this workspace is
 
 - A standalone Next.js app (`bun run dev` here) that doubles as a **playground** (`app/page.tsx` renders the SaaS landing template) and a **component package** consumed by `frontend`.
-- Only `components/ui` is public. The frontend imports it as a package, never by copying:
+- Everything inside `components/` is public. The frontend imports it as a package, never by copying:
 
   ```ts
-  import { Button, Card, CardHeader } from "design/ui";
+  import { Button } from "design/ui/button";
+  import Star14 from "design/stars/s14";
+  import Hero from "design/templates/saas/hero";
   ```
 
-  `package.json` `exports` maps `./ui` -> `components/ui/index.ts` (raw TSX, no build step). Everything else (`app/`, `components/templates`, `components/stars`, `lib/`) is private to this workspace.
+  ```css
+  @import "design/globals.css";
+  ```
+
+  `package.json` has one `exports` rule, `"./*": ["./components/*", "./components/*.tsx"]`, so every file in `components/` is reachable as `design/<path>` (raw TSX, no build step). Do not add more `exports` entries or barrel `index.ts` files. `app/` is the private playground.
 - Customize components here; the frontend picks up changes automatically.
 
-## Rules for `components/ui`
+## Rules for `components/`
 
-- **No `@/` imports inside `components/ui`.** When the frontend compiles these files, `@/` resolves to `frontend/src`, not `design/`. Use relative imports (`../../lib/utils`, `./button`). `@/` is fine in `app/` and `components/templates` (playground only).
-- When adding a component, also add `export * from "./<name>"` to `components/ui/index.ts`. Keep export names unique across files (the barrel merges them).
+- **Inside `components/`, import other design files with `#/*`** (e.g. `import { Button } from "#/ui/button"`), never `@/`. `#/*` is a package-scoped alias (`imports` in `package.json`, same targets as `exports`), so it resolves to `design/components` no matter which app compiles the file. `@/` would resolve to `frontend/src` when the frontend compiles it. `@/` is fine only in `app/` (playground).
+- `#/` needs TypeScript 6 (repo `catalog:`); TypeScript 5 cannot resolve it.
+- No barrel files: import each component from its own file.
 - Primitives are **Base UI** (`@base-ui/react`), not Radix. Polymorphism uses the `render` prop / `useRender` (see `badge.tsx`), not `asChild`. State attributes are Base UI's: `data-checked`, `data-unchecked`, `data-panel-open`, `data-starting-style`, `data-ending-style`, `data-active`, `data-disabled`.
 - `cn` comes from the `cn` package (shadcn's compiled clsx + tailwind-merge), same as the frontend.
-- Add components with `bunx --bun shadcn@latest add https://neobrutalism.dev/r/<name>.json` **from this folder only** — never run shadcn against `frontend`. Then fix the `@/lib/utils` import to relative and add it to the barrel.
+- Add components with `bunx --bun shadcn@latest add https://neobrutalism.dev/r/<name>.json` **from this folder only** — never run shadcn against `frontend`. Then change `import { cn } from "@/lib/utils"` to `import { cn } from "cn"` and change any `@/components/` import to `#/`.
 
 ## Tokens (`components/globals.css`)
 

@@ -1,12 +1,12 @@
 import { cn } from "cn";
-import Star5 from "@/components/stars/s5";
-import Star6 from "@/components/stars/s6";
-import Star19 from "@/components/stars/s19";
-import Star22 from "@/components/stars/s22";
-import Star24 from "@/components/stars/s24";
-import Star25 from "@/components/stars/s25";
-import Star27 from "@/components/stars/s27";
-import Star28 from "@/components/stars/s28";
+import Star5 from "#/stars/s5";
+import Star6 from "#/stars/s6";
+import Star19 from "#/stars/s19";
+import Star22 from "#/stars/s22";
+import Star24 from "#/stars/s24";
+import Star25 from "#/stars/s25";
+import Star27 from "#/stars/s27";
+import Star28 from "#/stars/s28";
 import DecorStar from "./decor-star";
 
 const LOGOS = [

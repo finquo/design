@@ -1,8 +1,8 @@
 import { cn } from "cn";
-import Star4 from "@/components/stars/s4";
-import Star22 from "@/components/stars/s22";
-import Star30 from "@/components/stars/s30";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import Star4 from "#/stars/s4";
+import Star22 from "#/stars/s22";
+import Star30 from "#/stars/s30";
+import { Avatar, AvatarFallback } from "#/ui/avatar";
 
 import DecorStar, { SectionStars } from "./decor-star";
 import SectionHeading from "./section-heading";

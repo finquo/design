@@ -9,10 +9,10 @@ import {
 	Workflow,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import Star11 from "@/components/stars/s11";
-import Star24 from "@/components/stars/s24";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Star11 from "#/stars/s11";
+import Star24 from "#/stars/s24";
+import { Switch } from "#/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/ui/tabs";
 
 import { GRID_BACKGROUND, SectionStars } from "./decor-star";
 import SectionHeading from "./section-heading";

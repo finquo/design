@@ -1,9 +1,9 @@
 import { Check } from "lucide-react"
 
-import Star15 from "@/components/stars/s15"
-import Star22 from "@/components/stars/s22"
-import Star26 from "@/components/stars/s26"
-import Star30 from "@/components/stars/s30"
+import Star15 from "#/stars/s15"
+import Star22 from "#/stars/s22"
+import Star26 from "#/stars/s26"
+import Star30 from "#/stars/s30"
 
 import EmailCapture from "./email-capture"
 

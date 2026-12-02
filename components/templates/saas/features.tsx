@@ -11,11 +11,11 @@ import {
 	Webhook,
 	Zap,
 } from "lucide-react";
-import Star19 from "@/components/stars/s19";
-import Star25 from "@/components/stars/s25";
-import Star35 from "@/components/stars/s35";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import Star19 from "#/stars/s19";
+import Star25 from "#/stars/s25";
+import Star35 from "#/stars/s35";
+import { Avatar, AvatarFallback } from "#/ui/avatar";
+import { Kbd, KbdGroup } from "#/ui/kbd";
 
 import DecorStar, { SectionStars } from "./decor-star";
 import SectionHeading from "./section-heading";
