@@ -1,6 +1,6 @@
 "use client";
 
-import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
+import { Switch as SwitchPrimitive } from "@animate-ui/react/primitives/base-ui/switch";
 import { cn } from "cn";
 import type * as React from "react";
 
@@ -26,7 +26,7 @@ function Switch({
 			<SwitchPrimitive.Thumb
 				data-slot="switch-thumb"
 				className={cn(
-					"pointer-events-none block rounded-full border-2 border-border bg-white ring-0 transition-transform data-unchecked:translate-x-1",
+					"pointer-events-none block rounded-full border-2 border-border bg-white ring-0 data-unchecked:translate-x-1",
 					size === "default" && "h-4 w-4 data-checked:translate-x-6",
 					size === "sm" && "h-3 w-3 data-checked:translate-x-4",
 				)}

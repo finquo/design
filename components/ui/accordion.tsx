@@ -1,6 +1,6 @@
 "use client";
 
-import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
+import { Accordion as AccordionPrimitive } from "@animate-ui/react/primitives/base-ui/accordion";
 import { cn } from "cn";
 import { ChevronDown } from "lucide-react";
 import type * as React from "react";
@@ -57,7 +57,7 @@ function AccordionContent({
 	return (
 		<AccordionPrimitive.Panel
 			data-slot="accordion-content"
-			className="h-(--accordion-panel-height) overflow-hidden rounded-b-base bg-secondary-background font-base text-sm transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0"
+			className="overflow-hidden rounded-b-base bg-secondary-background font-base text-sm"
 			{...props}
 		>
 			<div className={cn("p-4", className)}>{children}</div>

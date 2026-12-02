@@ -1,37 +1,117 @@
 # Design Agent Guide (Finquo)
 
-Scope: the `design` workspace — the neobrutalism component kit (shadcn registry from neobrutalism.dev, "Sky" styling) used by the kid-facing student area. Monorepo rules live in the root `AGENTS.md`; frontend rules live in `frontend/AGENTS.md`.
+Scope: the `design` workspace, the neobrutalism component kit (shadcn registry from neobrutalism.dev, "Sky" styling, animated with Animate UI) used by the kid-facing student area `frontend/src/app/(student)`. Monorepo rules live in the root `AGENTS.md`; frontend rules live in `frontend/AGENTS.md`.
+
+**Keep this file current.** Whenever you change how `design` is installed, wired, animated, styled or consumed (new component, new alias, CSS fix, new provider, new gotcha), update the matching section here in the same change. Other agents rely on it to stay consistent.
 
 ## What this workspace is
 
+- A git **submodule** (`https://github.com/finquo/design.git`). Commit design changes inside `design/`, separately from the main repo.
 - A standalone Next.js app (`bun run dev` here) that doubles as a **playground** (`app/page.tsx` renders the SaaS landing template) and a **component package** consumed by `frontend`.
-- Everything inside `components/` is public. The frontend imports it as a package, never by copying:
+- Layout:
+  - `components/ui/*` - the 60 neobrutalism components (shadcn-style, one file per component).
+  - `components/hooks/*` - hooks used by components (`use-mobile.ts`).
+  - `components/stars/*` - SVG star shapes. `components/templates/saas/*` - the reference landing page.
+  - `components/globals.css` - all neo tokens, theme and base styles.
+  - `app/` - private playground, never imported by the frontend.
+
+## Using `design` from the frontend
+
+- The frontend depends on `"design": "workspace:*"` and lists `"design"` in `transpilePackages` (`frontend/next.config.ts`). Raw TSX, no build step: edits here show up in the frontend immediately.
+- Import every file by its path under `components/`, without `components/`:
 
   ```ts
   import { Button } from "design/ui/button";
+  import { useIsMobile } from "design/hooks/use-mobile";
   import Star14 from "design/stars/s14";
-  import Hero from "design/templates/saas/hero";
   ```
 
   ```css
   @import "design/globals.css";
   ```
 
-  `package.json` has one `exports` rule, `"./*": ["./components/*", "./components/*.tsx"]`, so every file in `components/` is reachable as `design/<path>` (raw TSX, no build step). Do not add more `exports` entries or barrel `index.ts` files. `app/` is the private playground.
-- Customize components here; the frontend picks up changes automatically.
+- `package.json` has exactly one `exports` rule, `"./*": ["./components/*", "./components/*.tsx", "./components/*.ts"]`. Do not add more entries and do not add barrel `index.ts` files.
+- Only use `design/*` inside `frontend/src/app/(student)`. Every other area keeps `@/components/ui/*`. Never mix the two kits in one screen.
+- Base UI composition: design components use the **`render` prop**, not `asChild`. This is the one exception to the frontend's "asChild, never render" rule:
 
-## Rules for `components/`
+  ```tsx
+  <DialogTrigger render={<Button variant="neutral" />}>Open</DialogTrigger>
+  ```
 
-- **Inside `components/`, import other design files with `#/*`** (e.g. `import { Button } from "#/ui/button"`), never `@/`. `#/*` is a package-scoped alias (`imports` in `package.json`, same targets as `exports`), so it resolves to `design/components` no matter which app compiles the file. `@/` would resolve to `frontend/src` when the frontend compiles it. `@/` is fine only in `app/` (playground).
-- `#/` needs TypeScript 6 (repo `catalog:`); TypeScript 5 cannot resolve it.
-- No barrel files: import each component from its own file.
-- Primitives are **Base UI** (`@base-ui/react`), not Radix. Polymorphism uses the `render` prop / `useRender` (see `badge.tsx`), not `asChild`. State attributes are Base UI's: `data-checked`, `data-unchecked`, `data-panel-open`, `data-starting-style`, `data-ending-style`, `data-active`, `data-disabled`.
-- `cn` comes from the `cn` package (shadcn's compiled clsx + tailwind-merge), same as the frontend.
-- Add components with `bunx --bun shadcn@latest add https://neobrutalism.dev/r/<name>.json` **from this folder only** — never run shadcn against `frontend`. Then change `import { cn } from "@/lib/utils"` to `import { cn } from "cn"` and change any `@/components/` import to `#/`.
+- Providers a screen needs (see `frontend/src/app/(student)/design/layout.tsx`):
+  - `Toaster` from `design/ui/toast` wraps the tree; fire toasts with `toast.add({ title, description })`.
+  - `TooltipProvider` from `design/ui/tooltip` for tooltips.
+  - Optional: `AnimateUIProvider` from `@animate-ui/react/provider` (`tempo`, `checkAnimation`) to change animation pace. Not added yet.
+- Showcase: `frontend/src/app/(student)/design/` renders most components (sections in `_components/*.tsx`). Add every new or customised component there so it can be reviewed visually.
 
-## Tokens (`components/globals.css`)
+## Imports inside `components/`
 
-Neobrutalism token names (classes) used by every component:
+- Import other design files with **`#/*`**, never `@/`: `import { Button } from "#/ui/button"`. `#/*` is a package-scoped alias (`imports` in `package.json`, same targets as `exports`), so it resolves to `design/components` whichever app compiles the file. `@/` would resolve to `frontend/src` when the frontend compiles it and silently load the wrong file.
+- `cn` comes from the `cn` package: `import { cn } from "cn"` (shadcn's compiled clsx + tailwind-merge, same as the frontend). There is no `lib/utils`.
+- `#/` needs TypeScript 6 (`"typescript": "catalog:"`); TypeScript 5 cannot resolve it.
+- `@/` is fine only in `app/` (playground).
+
+## Adding a component (always from `design/`, never against `frontend`)
+
+1. Install from the registry (`@neo` is configured in `components.json`):
+
+   ```sh
+   cd design
+   bunx --bun shadcn@latest add @neo/<name> -y
+   ```
+
+   - Skip the `n*` items (`nbutton`, `ncard`, `ndialog`, `ninput`, `nlabel`, `nsheet`, `nskeleton`, `ntooltip`, `ntoggle`, `ntextarea`): they are byte-identical copies of the plain ones.
+   - Skip `form` (react-hook-form); the frontend uses TanStack Form.
+   - shadcn prompts before overwriting an existing file and `-y` does not answer it. To add a component whose registry dependencies already exist (most depend on `button`), move `components/ui/*` aside, run with `--overwrite`, then copy the originals back so local customisations survive.
+2. Fix imports in the new files:
+   - `from "@/lib/utils"` -> `from "cn"`
+   - `from "@/components/..."` -> `from "#/..."`
+   - `components.json` still writes hooks to `@/hooks` (outside `components/`). Move any new hook into `components/hooks/` and import it as `#/hooks/<name>`.
+3. Animate it (see next section).
+4. Format: `bunx @biomejs/biome format --write components` (tabs, double quotes, like the rest of the repo).
+5. Verify: `bunx tsc --noEmit -p .` in `design` and `bun run --filter frontend check`. Both must pass.
+6. Add it to the `/design` showcase and update the component list below.
+
+## Animation (Animate UI)
+
+- Every component that has an Animate UI primitive **must** use it. Run the CLI after every add:
+
+  ```sh
+  bunx @animate-ui/cli@latest animate <name> --dry-run   # preview
+  bunx @animate-ui/cli@latest animate <name>             # or: animate all
+  ```
+
+  It swaps `@base-ui/react/<x>` (and `embla-carousel-react`, `input-otp`, `@shadcn/react/questionnaire`) for `@animate-ui/react/primitives/...` and deletes the CSS animation classes Motion replaces.
+- After the CLI, remove leftover CSS transitions that fight Motion. Example: the accordion panel kept `transition-[height] duration-200 ease-out`, which was deleted by hand.
+- Currently animated: accordion, alert-dialog, carousel, checkbox, collapsible, context-menu, dialog, drawer, dropdown-menu, hover-card, input-otp, menubar, navigation-menu, popover, progress, questionnaire, radio-group, select, sheet, slider, switch, tabs, toast, toggle, toggle-group, tooltip.
+- No Animate UI primitive yet, so they stay on Base UI: avatar, direction, scroll-area. Re-run `animate all` after upgrading `@animate-ui/react` to pick up new ones.
+- Do not add `tw-animate-css` enter/exit classes (`data-open:animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-*`) to animated components; Motion owns those transitions. Decorative CSS motion (marquee, spin, hover press) is fine.
+- Respect reduced motion: CSS motion gets `motion-reduce:animate-none` / `motion-reduce:transition-none`.
+- Versions: `@animate-ui/react` and `motion` must match the frontend's (`^2.4.6`, `^14.14.0`).
+
+## CSS (`components/globals.css`) and conflicts with the frontend
+
+- The file is self-contained: `@import "tailwindcss"`, `@import "tw-animate-css"`, `@source "./"` (so Tailwind scans `design/components` no matter which app compiles it), the neo `@theme`, `:root` tokens and base styles.
+- The frontend loads it with `import "design/globals.css"` in a `(student)` layout (currently `(student)/design/layout.tsx`). It does **not** go in `frontend/src/index.css`.
+- Known conflicts (current state, fix before shipping student screens; ask the developer which scope to use):
+  - **Token collisions.** `--background`, `--foreground`, `--border`, `--ring`, `--overlay`, `--shadow` and `--chart-*` also exist in the frontend. The neo values are set on `:root`, and Next keeps CSS loaded after client navigation, so other pages can pick them up until a full reload. Fix: split the file into (a) new names that are safe globally (`--color-main`, `--color-main-foreground`, `--color-secondary-background`, `--shadow-shadow`, `--radius-base`, `--font-weight-base`, `--spacing-boxShadowX/Y`, `--spacing-reverseBoxShadowX/Y`) and (b) the colliding values scoped under a selector such as `:root:has([data-neo])` (works for portals: dialogs, popovers, toasts) or a `.neo` wrapper class (simpler, but portals escape it).
+  - **Two Tailwind instances.** Both `frontend/src/index.css` and this file `@import "tailwindcss"`, so preflight and utilities are emitted twice. Fix together with the split: keep only the theme and tokens here and let the frontend's Tailwind generate the classes (with an `@source` pointing at `design/components`).
+  - **Base styles.** `body { font-weight }`, `h1..h6 { font-weight }` and the scrollbar rules are global; scope them with the tokens.
+  - **`font-heading`.** The frontend defines `--font-heading` (font family) and this kit defines `--font-weight-heading` (weight). Both generate `font-heading`; check the output before relying on it.
+- Known mistakes in the current tokens (ask before changing):
+  - `--spacing-reverseBoxShadowX: --2px;` is invalid; with a `-2px` X shadow the reverse is `2px`.
+  - The `@theme` block keeps the registry defaults (4px/5px) followed by the overrides; only the overrides are needed.
+- Never hardcode colours in student screens. Use the neo classes below so a theme change flows everywhere.
+
+## Consistency rules for student screens
+
+- Build student UI from `design/ui/*` first. If a piece is missing, add it here (registry or custom) rather than styling raw elements in the frontend.
+- Customise components here, not with long `className` overrides at call sites. Small layout classes (`w-48`, `gap-4`) at call sites are fine.
+- `main` (sky blue) is only for interactive things. Decoration uses `chart-2..5`.
+- Every surface is outlined (`border-2 border-border`) with a hard shadow (`shadow-shadow`) and `rounded-base`.
+- Follow "The design language" below for tilt, stickers, stars, press and motion details.
+
+## Tokens
 
 | Class | Token | Meaning |
 | --- | --- | --- |
@@ -44,12 +124,6 @@ Neobrutalism token names (classes) used by every component:
 | `font-base` / `font-heading` | `--font-weight-base/heading` | 500 / 700 weights (not families). |
 | `translate-x-boxShadowX` etc. | `--spacing-boxShadowX/Y`, `--spacing-reverseBoxShadowX/Y` | The press/lift distance; must mirror `--shadow`'s offset. |
 | `bg-chart-1..5` | `--chart-*` | Decoration palette: 1 blue, 2 red, 3 yellow, 4 green, 5 violet. |
-
-Known issues in the current `globals.css` (not fixed yet, ask first):
-
-- `--spacing-reverseBoxShadowX: --2px;` is invalid; with a `-2px` X shadow the reverse is `2px`.
-- The `@theme` block has the registry defaults (4px/5px) followed by the overrides; only the overrides are needed.
-- These names (`--background`, `--foreground`, `--border`, `--ring`, `--overlay`, `--shadow`, `--chart-*`) **collide with the frontend's tokens**. When the frontend consumes them they must be scoped to the student area, not dropped into `:root`.
 
 ## The design language (what the template does to feel good)
 
@@ -121,18 +195,30 @@ Learn from `components/templates/saas/*` before building student screens. These 
 - Icon-only buttons have `aria-label`; toggles use `aria-pressed` / `aria-expanded`.
 - Decorative stars are `aria-hidden`; a star rating row is `role="img" aria-label="5 out of 5 stars"`.
 
-## Components quick reference
+## Components
+
+All 60 files in `components/ui` (import as `design/ui/<file>`):
+
+- **Actions:** button, button-group, toggle, toggle-group, badge, kbd, spinner.
+- **Forms:** field, label, input, input-group, input-otp, textarea, checkbox, radio-group, switch, slider, select, native-select, questionnaire.
+- **Overlays:** dialog, alert-dialog, sheet, drawer, popover, hover-card, tooltip, dropdown-menu, context-menu, menubar, command, toast.
+- **Display:** card, alert, accordion, collapsible, tabs, progress, avatar, skeleton, empty, item, marker, attachment, bubble, message, message-scroller, image-card (default export), marquee (default export).
+- **Data and navigation:** table, chart (recharts), calendar (react-day-picker), carousel, pagination, breadcrumb, navigation-menu, sidebar, resizable, scroll-area, direction.
+
+Notes on the ones you reach for most:
 
 - `Button`: variants `default` (main + press), `noShadow`, `neutral` (white + press), `reverse` (lift); sizes `xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg`.
 - `Card` (+ `CardHeader/Title/Description/Action/Content/Footer`): `size="sm"` shrinks `--card-spacing` from 6 to 4.
 - `Badge`: `default` (tint) / `neutral` (white); `render` prop for links.
-- `Accordion`: each item is its own shadowed card; trigger is `bg-main`, panel is white, height animates via `--accordion-panel-height`. Space items with `space-y-4`.
+- `Alert`: `default` / `destructive` (black). `Empty`/`ItemMedia`: `variant="icon"` for the boxed icon. `Item`: `size` only, no `variant`.
+- `Accordion`: each item is its own shadowed card; trigger is `bg-main`, panel is white; Motion animates the height. Space items with `space-y-4`.
 - `Avatar`: outlined with `outline-2`; `size` `sm | default | lg`; `AvatarBadge`, `AvatarGroup`, `AvatarGroupCount`.
 - `Tabs`: `TabsList` variants `default` (boxed) / `line` (underline via `after:`).
-- `Switch`: `size` `sm | default`, white thumb with black outline.
-- `Input`, `Kbd`/`KbdGroup`.
+- `Select`: pass `items` to `Select` so `SelectValue` shows the label.
+- `Toast`: render `Toaster` once around the tree, call `toast.add(...)`.
 
 ## Housekeeping
 
-- `design/.gitignore` starts with `*`, so the whole workspace is currently untracked by git.
-- Files here use shadcn's formatting (spaces, no semicolons); the repo's Biome config uses tabs and double quotes.
+- `design` is a submodule; its own `.gitignore` applies.
+- Formatting follows the repo Biome config (tabs, double quotes). Run Biome after every shadcn add.
+- The templates in `components/templates/saas` use `useEffect` and hardcoded down-right shadows; treat them as visual reference, not code to copy into the frontend.
