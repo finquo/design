@@ -1,19 +1,39 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import type * as React from "react";
 
+const cardVariants = cva(
+	"group/card flex flex-col gap-(--card-spacing) rounded-base border-2 border-border py-(--card-spacing) font-base shadow-shadow [--card-spacing:--spacing(6)] data-[size=sm]:[--card-spacing:--spacing(4)]",
+	{
+		variants: {
+			variant: {
+				default: "bg-secondary-background text-foreground",
+				main: "bg-main text-main-foreground",
+				amber: "bg-chart-2 text-foreground",
+				violet: "bg-chart-3 text-main-foreground",
+				orange: "bg-chart-4 text-foreground",
+				teal: "bg-chart-5 text-foreground",
+			},
+		},
+		defaultVariants: {
+			variant: "default",
+		},
+	},
+);
+
 function Card({
 	className,
+	variant = "default",
 	size = "default",
 	...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> &
+	VariantProps<typeof cardVariants> & { size?: "default" | "sm" }) {
 	return (
 		<div
 			data-slot="card"
+			data-variant={variant}
 			data-size={size}
-			className={cn(
-				"group/card flex flex-col gap-(--card-spacing) rounded-base border-2 border-border bg-secondary-background py-(--card-spacing) font-base text-foreground shadow-shadow [--card-spacing:--spacing(6)] data-[size=sm]:[--card-spacing:--spacing(4)]",
-				className,
-			)}
+			className={cn(cardVariants({ variant, className }))}
 			{...props}
 		/>
 	);
@@ -96,4 +116,5 @@ export {
 	CardFooter,
 	CardHeader,
 	CardTitle,
+	cardVariants,
 };
