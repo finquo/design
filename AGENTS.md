@@ -239,6 +239,7 @@ Notes on the ones you reach for most:
 - `Button`: variants `default` (main + press), `noShadow`, `neutral` (white + press), `amber`/`violet`/`orange`/`teal` (chart-2..5 + press), `reverse` (lift); sizes `xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg`.
 - `Card` (+ `CardHeader/Title/Description/Action/Content/Footer`): `variant` `default` (white) / `main` / `amber` / `violet` / `orange` / `teal` (same colours and text colours as Button; `cardVariants` is exported); `size="sm"` shrinks `--card-spacing` from 6 to 4.
 - `Badge`: `default` (tint) / `neutral` (white) / `main` / `amber` / `violet` / `orange` / `teal`; `render` prop for links.
+- `Attachment`: root `variant="main"` / `"main-muted"` sets the main surface and matching foreground; `orientation="thumbnail"` pairs with `<AttachmentMedia variant="thumbnail">` for a 16:9 image and positioned status badge.
 - `Alert`: `default` / `destructive` (black). `Empty`/`ItemMedia`: `variant="icon"` for the boxed icon. `Item`: `variant` `default` (page tint) / `main` / `amber` / `violet` / `orange` / `teal` (same colours as Card), plus `size`.
 - `Accordion`: each item is its own shadowed card; trigger is `bg-main`, panel is white; Motion animates the height. Space items with `space-y-4`.
 - `Avatar`: outlined with `outline-2`; `size` `sm | default | lg`; `AvatarBadge`, `AvatarGroup`, `AvatarGroupCount`.
