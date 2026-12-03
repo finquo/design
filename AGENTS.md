@@ -44,11 +44,36 @@ Scope: the `design` workspace, the neobrutalism component kit (shadcn registry f
   - Optional: `AnimateUIProvider` from `@animate-ui/react/provider` (`tempo`, `checkAnimation`) to change animation pace. Not added yet.
 - Showcase: `frontend/src/app/(student)/design/` renders most components (sections in `_components/*.tsx`). Add every new or customised component there so it can be reviewed visually.
 
+## Student shell (sidebar, header, bottom nav)
+
+- `frontend/src/app/(student)/layout.tsx` wraps every student page in `SidebarProvider` > `StudentSidebar` + `SidebarInset` (from `design/ui/sidebar`). The nav pieces live in `frontend/src/app/(student)/_components/nav.tsx`.
+- Desktop (`md` and up, `useIsMobile` breakpoint 768px): `Sidebar collapsible="icon"`, open by default (`SidebarProvider defaultOpen` is `true`). Logo in `SidebarHeader`, nav links in `SidebarContent`, profile in `SidebarFooter`, `SidebarRail` to collapse.
+- Mobile: the sidebar is never opened (no `SidebarTrigger` is rendered, so its mobile `Sheet` stays closed). `StudentHeader` (`md:hidden`) shows the profile top-left and the logo top-right; `StudentBottomNav` (`md:hidden`, fixed bottom) shows the same links. Page content gets `pb-24 md:pb-0` so the bottom nav never covers it.
+- Page width: `SidebarInset` has `min-w-0` and the student `Container` is `w-full p-3 md:p-6` with no min/fixed widths. Courses uses a compact two-column layout (outer `grid items-start gap-4 lg:grid-cols-2`, each column a `flex flex-col gap-4` stack, so short cards never leave gaps). Every other page stacks cards full width in one column (`flex flex-col gap-4`). Never use fixed widths like `lg:w-5xl`, which push content under the fixed sidebar.
+- Nav links: add or hide them in the `navItems` list and the `visible` map in `nav.tsx`; sidebar and bottom nav both read them, so they stay in sync.
+- Links inside `SidebarMenuButton` use `render={<Link href=... />}`; pass `tooltip` so collapsed icons still have a label.
+- `Card` is customised: `bg-secondary-background` (white, like the sidebar) instead of the registry `bg-background`, so cards stand out from the tinted page.
+- `SidebarMenuButton` is customised: `border-2 border-transparent` (not the registry outline) so hover/focus show `border-border` and the active item gets `border-border shadow-shadow` like a `default` button. Keep border, not outline, or the hard shadow does not line up.
+
+## Migrating student screens (conventions used in the rewrite)
+
+- Student screens import only `design/ui/*` plus the neo clones in `frontend/src/app/(student)/_components/`: `LoadQuery` (`load-query`), `Loader` (`loader`, named export), `Container`, `BadgeGroup`, `PhoneNumberBadge`, `Timeline*` (`timeline`), `VideoPlayer`/`PlaybackNotice` (`video-player`), `FeedbackDialog`, `AvatarUpload`, `StudentStateCard`/`StudentErrorCard`. Never import `@/components/ui`, `@/hooks/load`, `@/components/loader` or `@/components/custom/*` UI there; if a frontend UI component is needed, clone it into the nearest `(student)` `_components/` and rewrite it with neo. Headless helpers (`@/hooks/api|auth|user|lesson`, `@/lib/*`) and type-only imports stay. `VideoSkin` (`@/components/videojs`) is still shared (player chrome).
+- Toasts: `toast.add({ title, description?, type: "success" | "error" })` from `design/ui/toast`, never `sileo`. The `Toaster` is mounted in `(student)/layout.tsx`.
+- Variant mapping from the old kit:
+  - Colour first: this is a kids site, so prefer the colour variants over `neutral` (white). Button and Badge both have `amber`, `violet`, `orange`, `teal` (the `chart-2..5` brand colours; amber/orange/teal use black text, violet white); Badge also has `main` (brand blue). Keep `neutral` for quiet secondary actions (Cancel, Close) and the odd placeholder badge.
+  - Button meaning: `default` (blue) main action, `teal` go/join/open, `violet` view/more/send, `amber` reset/materials/refresh, `orange` log out/remove (the brand has no red). Link buttons: `render={<Link href=... />} nativeButton={false}`.
+  - Badge meaning: `teal` done/saved/access/100%, `amber` in progress/now playing/unlocks in/reschedule, `violet` languages/booked, `orange` expired/locked, `main` counts and attended. Use the variant, never `className="bg-chart-N"`. Slot colours live in `student/program/_components/slot-status.ts` (`slotVariant`).
+  - Item has no `variant`: drop `outline`; old `muted` items use `className="bg-secondary-background"` to stay distinct.
+  - `AvatarImage src` must not be `null`: pass `image ?? undefined`.
+  - Select: pass `items` (`{ value, label }[]`) to `<Select>` and use `null` (not `""`) for no value, so the placeholder shows.
+- Known kit gaps (ask before changing the kit): `CardFooter` has no gap (call sites add `gap-2`/`gap-3`); `SelectTrigger` is `bg-main` instead of input-white; `attachment` has no `lg` size or 16:9 `thumbnail` media (video thumbnails use `orientation="horizontal"` + `AttachmentMedia variant="image" className="aspect-video w-40"`, which crops).
+
 ## Imports inside `components/`
 
 - Import other design files with **`#/*`**, never `@/`: `import { Button } from "#/ui/button"`. `#/*` is a package-scoped alias (`imports` in `package.json`, same targets as `exports`), so it resolves to `design/components` whichever app compiles the file. `@/` would resolve to `frontend/src` when the frontend compiles it and silently load the wrong file.
 - `cn` comes from the `cn` package: `import { cn } from "cn"` (shadcn's compiled clsx + tailwind-merge, same as the frontend). There is no `lib/utils`.
 - `#/` needs TypeScript 6 (`"typescript": "catalog:"`); TypeScript 5 cannot resolve it.
+- Import types with `type` (`import { cva, type VariantProps } from "class-variance-authority"`). The frontend compiles these files with `verbatimModuleSyntax`, so a plain type import fails `bun run --filter frontend check` even when `design` passes. Registry files sometimes miss this (`sidebar.tsx` did).
 - `@/` is fine only in `app/` (playground).
 
 ## Adding a component (always from `design/`, never against `frontend`)
@@ -92,7 +117,8 @@ Scope: the `design` workspace, the neobrutalism component kit (shadcn registry f
 ## CSS (`components/globals.css`) and conflicts with the frontend
 
 - The file is self-contained: `@import "tailwindcss"`, `@import "tw-animate-css"`, `@source "./"` (so Tailwind scans `design/components` no matter which app compiles it), the neo `@theme`, `:root` tokens and base styles.
-- The frontend loads it with `import "design/globals.css"` in a `(student)` layout (currently `(student)/design/layout.tsx`). It does **not** go in `frontend/src/index.css`.
+- The frontend loads it with `import "design/globals.css"` in `frontend/src/app/(student)/layout.tsx` (the student shell), so every student page has the neo tokens. `(student)/design/layout.tsx` also imports it; that is harmless. It does **not** go in `frontend/src/index.css`.
+- Brand palette: `--main`, `--secondary` (amber, `bg-secondary`) and `--chart-1..5` are copied verbatim from the old frontend theme (`frontend/src/index.css` `--primary`, `--secondary`, `--chart-1..5`). `--main-foreground` is white to match the old `--primary-foreground`. If the brand colours change, update both files. `--background` (page tint) is still the neo sky tint.
 - Known conflicts (current state, fix before shipping student screens; ask the developer which scope to use):
   - **Token collisions.** `--background`, `--foreground`, `--border`, `--ring`, `--overlay`, `--shadow` and `--chart-*` also exist in the frontend. The neo values are set on `:root`, and Next keeps CSS loaded after client navigation, so other pages can pick them up until a full reload. Fix: split the file into (a) new names that are safe globally (`--color-main`, `--color-main-foreground`, `--color-secondary-background`, `--shadow-shadow`, `--radius-base`, `--font-weight-base`, `--spacing-boxShadowX/Y`, `--spacing-reverseBoxShadowX/Y`) and (b) the colliding values scoped under a selector such as `:root:has([data-neo])` (works for portals: dialogs, popovers, toasts) or a `.neo` wrapper class (simpler, but portals escape it).
   - **Two Tailwind instances.** Both `frontend/src/index.css` and this file `@import "tailwindcss"`, so preflight and utilities are emitted twice. Fix together with the split: keep only the theme and tokens here and let the frontend's Tailwind generate the classes (with an `@source` pointing at `design/components`).
@@ -107,7 +133,7 @@ Scope: the `design` workspace, the neobrutalism component kit (shadcn registry f
 
 - Build student UI from `design/ui/*` first. If a piece is missing, add it here (registry or custom) rather than styling raw elements in the frontend.
 - Customise components here, not with long `className` overrides at call sites. Small layout classes (`w-48`, `gap-4`) at call sites are fine.
-- `main` (sky blue) is only for interactive things. Decoration uses `chart-2..5`.
+- `main` (brand blue) is only for interactive things. Decoration uses `chart-2..5`.
 - Every surface is outlined (`border-2 border-border`) with a hard shadow (`shadow-shadow`) and `rounded-base`.
 - Follow "The design language" below for tilt, stickers, stars, press and motion details.
 
@@ -115,7 +141,7 @@ Scope: the `design` workspace, the neobrutalism component kit (shadcn registry f
 
 | Class | Token | Meaning |
 | --- | --- | --- |
-| `bg-main` / `text-main-foreground` | `--main` | The one "interactive" colour (sky blue). Buttons, active tabs, accordion triggers. |
+| `bg-main` / `text-main-foreground` | `--main` | The one "interactive" colour (brand blue, white text). Buttons, active tabs, accordion triggers. |
 | `bg-background` | `--background` | Page tint (light sky). |
 | `bg-secondary-background` | `--secondary-background` | White surfaces: cards, inputs, panels. |
 | `border-border` | `--border` | Pure black. Every outline, every shadow. |
@@ -123,7 +149,7 @@ Scope: the `design` workspace, the neobrutalism component kit (shadcn registry f
 | `rounded-base` | `--radius-base` | 15px. |
 | `font-base` / `font-heading` | `--font-weight-base/heading` | 500 / 700 weights (not families). |
 | `translate-x-boxShadowX` etc. | `--spacing-boxShadowX/Y`, `--spacing-reverseBoxShadowX/Y` | The press/lift distance; must mirror `--shadow`'s offset. |
-| `bg-chart-1..5` | `--chart-*` | Decoration palette: 1 blue, 2 red, 3 yellow, 4 green, 5 violet. |
+| `bg-chart-1..5` | `--chart-*` | Decoration palette: 1 blue, 2 amber, 3 violet, 4 orange, 5 teal. |
 
 ## The design language (what the template does to feel good)
 
@@ -154,7 +180,7 @@ Learn from `components/templates/saas/*` before building student screens. These 
 
 ### Colour
 
-- `main` is reserved for things you can click. Decoration and tags rotate through `chart-2..5`; yellow `chart-3` is the default highlight/sticker colour.
+- `main` is reserved for things you can click. Decoration and tags rotate through `chart-2..5`. The templates still treat `chart-3` as the highlight/sticker colour (it is now violet); amber `chart-2` is the closer match to the old yellow.
 - A full-width band in `bg-chart-3` (stats strip) breaks the rhythm between white/tinted sections.
 - Alternate section backgrounds: `bg-background` (tint) and `bg-secondary-background` + `GRID_BACKGROUND` (faint 56px grid lines).
 
@@ -207,9 +233,9 @@ All 60 files in `components/ui` (import as `design/ui/<file>`):
 
 Notes on the ones you reach for most:
 
-- `Button`: variants `default` (main + press), `noShadow`, `neutral` (white + press), `reverse` (lift); sizes `xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg`.
+- `Button`: variants `default` (main + press), `noShadow`, `neutral` (white + press), `amber`/`violet`/`orange`/`teal` (chart-2..5 + press), `reverse` (lift); sizes `xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg`.
 - `Card` (+ `CardHeader/Title/Description/Action/Content/Footer`): `size="sm"` shrinks `--card-spacing` from 6 to 4.
-- `Badge`: `default` (tint) / `neutral` (white); `render` prop for links.
+- `Badge`: `default` (tint) / `neutral` (white) / `main` / `amber` / `violet` / `orange` / `teal`; `render` prop for links.
 - `Alert`: `default` / `destructive` (black). `Empty`/`ItemMedia`: `variant="icon"` for the boxed icon. `Item`: `size` only, no `variant`.
 - `Accordion`: each item is its own shadowed card; trigger is `bg-main`, panel is white; Motion animates the height. Space items with `space-y-4`.
 - `Avatar`: outlined with `outline-2`; `size` `sm | default | lg`; `AvatarBadge`, `AvatarGroup`, `AvatarGroupCount`.

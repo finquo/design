@@ -13,6 +13,8 @@
 	--color-main: var(--main);
 	--color-secondary-background: var(--secondary-background);
 	--color-main-foreground: var(--main-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
 	--color-border: var(--border);
 	--color-ring: var(--ring);
 	--color-overlay: var(--overlay);
@@ -63,18 +65,20 @@
 :root {
 	--background: hsl(207, 89%, 93%);
 	--secondary-background: oklch(100% 0 0);
-	--main: hsl(204, 100%, 50%);
+	--main: oklch(0.5766 0.2258 266.2681);
 	--ring: oklch(0% 0 0);
 	--foreground: oklch(0% 0 0);
-	--main-foreground: oklch(0% 0 0);
+	--main-foreground: oklch(1 0 0);
+	--secondary: oklch(0.8075 0.1618 74.1269);
+	--secondary-foreground: oklch(0 0 0);
 	--border: oklch(0% 0 0);
 	--overlay: oklch(0% 0 0 / 0.8);
 	--shadow: -2px 4px 0px 0px var(--border);
-	--chart-1: #0099ff;
-	--chart-2: #ff4d50;
-	--chart-3: #facc00;
-	--chart-4: #05e17a;
-	--chart-5: #7a83ff;
+	--chart-1: oklch(0.5766 0.2258 266.2681);
+	--chart-2: oklch(0.8075 0.1618 74.1269);
+	--chart-3: oklch(0.5376 0.2128 289.3431);
+	--chart-4: oklch(0.7024 0.185 46.4154);
+	--chart-5: oklch(0.6927 0.1168 202.0365);
 	--chart-active-dot: #000;
 }
 
