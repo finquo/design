@@ -1,11 +1,9 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@animate-ui/react/primitives/base-ui/checkbox";
-import { Check } from "lucide-react";
-
-import * as React from "react";
-
 import { cn } from "cn";
+import { Check } from "lucide-react";
+import type * as React from "react";
 
 function Checkbox({
 	className,
@@ -15,7 +13,7 @@ function Checkbox({
 		<CheckboxPrimitive.Root
 			data-slot="checkbox"
 			className={cn(
-				"peer flex size-4 shrink-0 items-center justify-center outline-2 outline-border ring-offset-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-main data-checked:text-white data-indeterminate:bg-main data-indeterminate:text-white aria-invalid:outline-red-500",
+				"peer flex size-4 shrink-0 items-center justify-center rounded-sm outline-2 outline-border ring-offset-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 aria-invalid:outline-red-500 data-disabled:cursor-not-allowed data-checked:bg-main data-indeterminate:bg-main data-checked:text-white data-indeterminate:text-white data-disabled:opacity-50",
 				className,
 			)}
 			{...props}
