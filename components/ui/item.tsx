@@ -3,10 +3,8 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-
-import * as React from "react";
-
 import { cn } from "cn";
+import type * as React from "react";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
@@ -23,16 +21,25 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const itemVariants = cva(
-	"group/item flex w-full flex-wrap items-center rounded-base border-2 border-border bg-background text-sm font-base text-foreground transition-colors duration-100 outline-none ring-offset-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 [a]:transition-colors [a]:hover:bg-main [a]:hover:text-main-foreground [button]:transition-colors [button]:hover:bg-main [button]:hover:text-main-foreground",
+	"group/item flex w-full flex-wrap items-center rounded-base border-2 border-border bg-background font-base text-foreground text-sm outline-none ring-offset-white transition-colors duration-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 [a]:transition-colors [a]:hover:bg-main [a]:hover:text-main-foreground [button]:transition-colors [button]:hover:bg-main [button]:hover:text-main-foreground",
 	{
 		variants: {
+			variant: {
+				default: "bg-background text-foreground",
+				main: "bg-main text-main-foreground",
+				amber: "bg-chart-2 text-foreground",
+				violet: "bg-chart-3 text-main-foreground",
+				orange: "bg-chart-4 text-foreground",
+				teal: "bg-chart-5 text-foreground",
+			},
 			size: {
 				default: "gap-3.5 px-4 py-3.5",
 				sm: "gap-2.5 px-3 py-2.5",
-				xs: "gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0",
+				xs: "gap-2 in-data-[slot=dropdown-menu-content]:p-0 px-2.5 py-2",
 			},
 		},
 		defaultVariants: {
+			variant: "default",
 			size: "default",
 		},
 	},
@@ -40,6 +47,7 @@ const itemVariants = cva(
 
 function Item({
 	className,
+	variant = "default",
 	size = "default",
 	render,
 	...props
@@ -48,13 +56,14 @@ function Item({
 		defaultTagName: "div",
 		props: mergeProps<"div">(
 			{
-				className: cn(itemVariants({ size, className })),
+				className: cn(itemVariants({ variant, size, className })),
 			},
 			props,
 		),
 		render,
 		state: {
 			slot: "item",
+			variant,
 			size,
 		},
 	});
@@ -110,7 +119,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="item-title"
 			className={cn(
-				"line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-base underline-offset-4",
+				"line-clamp-1 flex w-fit items-center gap-2 font-base text-sm leading-snug underline-offset-4",
 				className,
 			)}
 			{...props}
@@ -123,7 +132,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
 		<p
 			data-slot="item-description"
 			className={cn(
-				"line-clamp-2 text-left text-sm leading-normal font-base text-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground",
+				"line-clamp-2 text-left font-base text-foreground text-sm leading-normal group-data-[size=xs]/item:text-xs [&>a:hover]:text-foreground [&>a]:underline [&>a]:underline-offset-4",
 				className,
 			)}
 			{...props}
@@ -169,12 +178,12 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
 	Item,
-	ItemMedia,
-	ItemContent,
 	ItemActions,
-	ItemGroup,
-	ItemTitle,
+	ItemContent,
 	ItemDescription,
-	ItemHeader,
 	ItemFooter,
+	ItemGroup,
+	ItemHeader,
+	ItemMedia,
+	ItemTitle,
 };
