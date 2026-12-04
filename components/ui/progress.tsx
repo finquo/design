@@ -1,10 +1,8 @@
 "use client";
 
 import { Progress as ProgressPrimitive } from "@animate-ui/react/primitives/base-ui/progress";
-
-import * as React from "react";
-
 import { cn } from "cn";
+import type * as React from "react";
 
 function Progress({
 	className,
@@ -50,7 +48,7 @@ function ProgressIndicator({
 	return (
 		<ProgressPrimitive.Indicator
 			data-slot="progress-indicator"
-			className={cn("h-full border-r-2 border-border bg-main", className)}
+			className={cn("h-full border-border bg-main", className)}
 			{...props}
 		/>
 	);
@@ -63,7 +61,7 @@ function ProgressLabel({
 	return (
 		<ProgressPrimitive.Label
 			data-slot="progress-label"
-			className={cn("text-sm font-heading text-foreground", className)}
+			className={cn("font-heading text-foreground text-sm", className)}
 			{...props}
 		/>
 	);
@@ -77,7 +75,7 @@ function ProgressValue({
 		<ProgressPrimitive.Value
 			data-slot="progress-value"
 			className={cn(
-				"ms-auto text-sm font-base text-foreground tabular-nums",
+				"ms-auto font-base text-foreground text-sm tabular-nums",
 				className,
 			)}
 			{...props}
@@ -87,8 +85,8 @@ function ProgressValue({
 
 export {
 	Progress,
-	ProgressTrack,
 	ProgressIndicator,
 	ProgressLabel,
+	ProgressTrack,
 	ProgressValue,
 };
