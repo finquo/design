@@ -135,7 +135,7 @@ function AttachmentDescription({
 		<span
 			data-slot="attachment-description"
 			className={cn(
-				"mt-0.5 block min-w-0 truncate text-foreground text-xs group-data-[state=error]/attachment:text-white",
+				"mt-0.5 block min-w-0 truncate text-xs group-data-[state=error]/attachment:text-white",
 				"max-w-full",
 				className,
 			)}
