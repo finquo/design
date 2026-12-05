@@ -26,6 +26,7 @@ const itemVariants = cva(
 		variants: {
 			variant: {
 				default: "bg-background text-foreground",
+				neutral: "bg-secondary-background text-foreground",
 				main: "bg-main text-main-foreground",
 				amber: "bg-chart-2 text-foreground",
 				violet: "bg-chart-3 text-main-foreground",
@@ -37,10 +38,15 @@ const itemVariants = cva(
 				sm: "gap-2.5 px-3 py-2.5",
 				xs: "gap-2 in-data-[slot=dropdown-menu-content]:p-0 px-2.5 py-2",
 			},
+			orientation: {
+				horizontal: "",
+				vertical: "flex-col items-start",
+			},
 		},
 		defaultVariants: {
 			variant: "default",
 			size: "default",
+			orientation: "horizontal",
 		},
 	},
 );
@@ -49,6 +55,7 @@ function Item({
 	className,
 	variant = "default",
 	size = "default",
+	orientation = "horizontal",
 	render,
 	...props
 }: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
@@ -56,7 +63,7 @@ function Item({
 		defaultTagName: "div",
 		props: mergeProps<"div">(
 			{
-				className: cn(itemVariants({ variant, size, className })),
+				className: cn(itemVariants({ variant, size, orientation, className })),
 			},
 			props,
 		),
@@ -65,6 +72,7 @@ function Item({
 			slot: "item",
 			variant,
 			size,
+			orientation,
 		},
 	});
 }

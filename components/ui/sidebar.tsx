@@ -170,7 +170,7 @@ function Sidebar({
 			<div
 				data-slot="sidebar"
 				className={cn(
-					"flex h-full w-(--sidebar-width) flex-col border-r-2 bg-secondary-background text-foreground",
+					"sticky top-0 flex h-svh w-(--sidebar-width) shrink-0 flex-col border-r-2 border-r-border bg-secondary-background text-foreground",
 					className,
 				)}
 				{...props}
