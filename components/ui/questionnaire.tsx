@@ -108,7 +108,7 @@ function QuestionnaireChoice({
 		<QuestionnairePrimitive.Choice
 			data-slot="questionnaire-choice"
 			className={cn(
-				"group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-base border-2 border-border bg-secondary-background px-4 py-3 text-start text-sm font-base text-foreground transition-colors outline-none select-none has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-black has-[>input:focus-visible]:ring-offset-2 data-checked:bg-background",
+				"group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-3 rounded-base border-2 border-border bg-secondary-background px-4 py-3 text-start text-sm font-base text-foreground transition-colors outline-none select-none has-[>input:focus-visible]:ring-2 has-[>input:focus-visible]:ring-black has-[>input:focus-visible]:ring-offset-2 data-checked:bg-main data-checked:text-main-foreground",
 				"data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				className,
 			)}

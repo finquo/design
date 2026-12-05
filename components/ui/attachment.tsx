@@ -17,9 +17,9 @@ const attachmentVariants = cva(
 				"main-muted":
 					"bg-main/40 text-foreground data-[variant=main-muted]:has-[>a,>button]:hover:bg-main/40",
 				"main-inverted":
-					"border-transparent bg-transparent text-foreground data-[variant=main-inverted]:hover:bg-main",
+					"w-full border-transparent bg-transparent text-foreground data-[variant=main-inverted]:hover:bg-main",
 				"main-muted-inverted":
-					"border-transparent bg-transparent text-foreground data-[variant=main-muted-inverted]:hover:bg-main",
+					"w-full border-transparent bg-transparent text-foreground data-[variant=main-muted-inverted]:hover:bg-main",
 			},
 			size: {
 				default:
