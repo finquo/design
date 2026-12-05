@@ -9,10 +9,10 @@ const cardVariants = cva(
 			variant: {
 				default: "bg-secondary-background text-foreground",
 				main: "bg-main text-main-foreground",
-				amber: "bg-chart-2 text-foreground",
+				amber: "bg-chart-2 text-black",
 				violet: "bg-chart-3 text-main-foreground",
 				orange: "bg-chart-4 text-foreground",
-				teal: "bg-chart-5 text-foreground",
+				teal: "bg-chart-5 text-black",
 			},
 		},
 		defaultVariants: {
