@@ -48,11 +48,14 @@ function Button({
 	className,
 	variant,
 	size,
+	link = false,
+	nativeButton,
 	...props
 }: React.ComponentProps<typeof ButtonPrimitive> &
-	VariantProps<typeof buttonVariants>) {
+	VariantProps<typeof buttonVariants> & { link?: boolean }) {
 	return (
 		<ButtonPrimitive
+			nativeButton={nativeButton ?? !link}
 			data-slot="button"
 			className={cn(buttonVariants({ variant, size, className }))}
 			{...props}
