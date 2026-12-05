@@ -17,9 +17,11 @@ function Progress({
 			className={cn("flex w-full flex-wrap gap-2", className)}
 			{...props}
 		>
-			{children}
 			<ProgressTrack>
 				<ProgressIndicator />
+				<div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-between gap-2 px-2">
+					{children}
+				</div>
 			</ProgressTrack>
 		</ProgressPrimitive.Root>
 	);
@@ -33,7 +35,7 @@ function ProgressTrack({
 		<ProgressPrimitive.Track
 			data-slot="progress-track"
 			className={cn(
-				"relative h-4 w-full overflow-hidden rounded-base border-2 border-border bg-secondary-background",
+				"relative h-5 w-full overflow-hidden rounded-base border-2 border-border bg-secondary-background",
 				className,
 			)}
 			{...props}
@@ -61,7 +63,7 @@ function ProgressLabel({
 	return (
 		<ProgressPrimitive.Label
 			data-slot="progress-label"
-			className={cn("font-heading text-foreground text-sm", className)}
+			className={cn("scale-90 text-foreground text-xs", className)}
 			{...props}
 		/>
 	);
@@ -75,7 +77,7 @@ function ProgressValue({
 		<ProgressPrimitive.Value
 			data-slot="progress-value"
 			className={cn(
-				"ms-auto font-base text-foreground text-sm tabular-nums",
+				"ms-auto scale-90 font-base text-foreground text-xs tabular-nums",
 				className,
 			)}
 			{...props}

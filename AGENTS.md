@@ -243,8 +243,9 @@ Notes on the ones you reach for most:
 
 - `Button`: variants `default` (main + press), `noShadow`, `neutral` (white + press), `amber`/`violet`/`orange`/`teal` (chart-2..5 + press), `reverse` (lift); sizes `xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg`.
 - `Card` (+ `CardHeader/Title/Description/Action/Content/Footer`): `variant` `default` (white) / `main` / `amber` / `violet` / `orange` / `teal` (same colours and text colours as Button; `cardVariants` is exported); `size="sm"` shrinks `--card-spacing` from 6 to 4.
-- `Badge`: `default` (tint) / `neutral` (white) / `main` / `amber` / `violet` / `orange` / `teal`; `render` prop for links.
-- `Attachment`: root `variant="main"` / `"main-muted"` sets the main surface and matching foreground; `orientation="thumbnail"` pairs with `<AttachmentMedia variant="thumbnail">` for a 16:9 image and positioned status badge.
+- `Badge`: `default` (tint) / `neutral` (white) / `main` / `amber` / `violet` / `orange` / `teal`; sizes `sm | default | lg`; `render` prop for links.
+- `Attachment`: root `variant="main"` / `"main-muted"` sets the main surface and matching foreground; `"main-inverted"` / `"main-muted-inverted"` hide the background and border and colour the text `main` (the muted one at 40%); `orientation="thumbnail"` pairs with `<AttachmentMedia variant="thumbnail">` for a 16:9 image and positioned status badge.
+- `Progress`: `ProgressLabel` and `ProgressValue` children render inside the track, overlaid on the bar (`absolute inset-0`, `text-xs`, pointer-events off), so the track stays `h-4`. Keep the text short; it clips at the track edge.
 - `Alert`: `default` / `destructive` (black). `Empty`/`ItemMedia`: `variant="icon"` for the boxed icon. `Item`: `variant` `default` (page tint) / `neutral` (white, same surface as a `default` Card) / `main` / `amber` / `violet` / `orange` / `teal` (same colours as Card), plus `size` and `orientation` (`horizontal` default / `vertical` stacks media above content).
 - `Accordion`: each item is its own shadowed card; trigger is `bg-main`, panel is white; Motion animates the height. Space items with `space-y-4`.
 - `Avatar`: outlined with `outline-2`; `size` `sm | default | lg`; `AvatarBadge`, `AvatarGroup`, `AvatarGroupCount`.
