@@ -75,7 +75,7 @@ const attachmentMediaVariants = cva(
 				image:
 					"opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 *:[img]:aspect-square *:[img]:w-full *:[img]:object-cover",
 				thumbnail:
-					"aspect-video w-40 opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 [&>[data-slot=badge]]:pointer-events-none [&>[data-slot=badge]]:absolute [&>[data-slot=badge]]:top-1 [&>[data-slot=badge]]:left-1 [&>[data-slot=badge]]:z-20 *:[img]:aspect-video *:[img]:w-full *:[img]:object-cover",
+					"aspect-video h-min w-40 opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 [&>[data-slot=badge]]:pointer-events-none [&>[data-slot=badge]]:absolute [&>[data-slot=badge]]:top-1 [&>[data-slot=badge]]:left-1 [&>[data-slot=badge]]:z-20 *:[img]:aspect-video *:[img]:w-full *:[img]:object-cover",
 			},
 		},
 		defaultVariants: {
