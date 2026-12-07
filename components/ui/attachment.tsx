@@ -28,7 +28,7 @@ const attachmentVariants = cva(
 				xs: "gap-1.5 text-xs has-data-[slot=attachment-media]:p-1 has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1",
 			},
 			orientation: {
-				thumbnail: "!p-1.5 !pe-4 min-w-40",
+				thumbnail: "!p-1.5 !pe-4 w-full min-w-40 max-sm:flex-wrap",
 				horizontal: "min-w-40 items-center",
 				vertical: "w-24 flex-col has-data-[slot=attachment-content]:w-30",
 			},
@@ -107,7 +107,7 @@ function AttachmentContent({
 		<div
 			data-slot="attachment-content"
 			className={cn(
-				"min-w-0 max-w-full flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1",
+				"flex min-w-0 max-w-full flex-1 flex-col gap-1 py-1 leading-tight group-data-[orientation=vertical]/attachment:px-1 group-data-[orientation=thumbnail]/attachment:max-sm:basis-full",
 				className,
 			)}
 			{...props}
@@ -140,7 +140,8 @@ function AttachmentDescription({
 			data-slot="attachment-description"
 			className={cn(
 				"mt-0.5 block min-w-0 truncate text-xs group-data-[state=error]/attachment:text-white",
-				"max-w-full",
+				"max-w-full text-balance",
+				"group-data-[orientation=thumbnail]/attachment:mb-auto",
 				className,
 			)}
 			{...props}
