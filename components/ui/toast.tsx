@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast as ToastPrimitive } from "@animate-ui/react/primitives/base-ui/toast";
+import { cn } from "cn";
 import {
 	CircleCheckIcon,
 	InfoIcon,
@@ -9,12 +10,8 @@ import {
 	TriangleAlertIcon,
 	XIcon,
 } from "lucide-react";
-
-import * as React from "react";
-
+import type * as React from "react";
 import { Button } from "#/ui/button";
-
-import { cn } from "cn";
 
 const toast = ToastPrimitive.createToastManager();
 
@@ -44,7 +41,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
 		<ToastPrimitive.Root
 			data-slot="toast"
 			className={cn(
-				"group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-base border-2 border-border bg-background text-foreground will-change-transform outline-none select-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
+				"group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom select-none rounded-base border-2 border-border bg-background text-foreground outline-none will-change-transform focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2",
 				"[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))]",
 				"h-(--height)",
 				"after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -74,7 +71,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
 	return (
 		<ToastPrimitive.Title
 			data-slot="toast-title"
-			className={cn("text-sm font-heading", className)}
+			className={cn("font-heading text-sm", className)}
 			{...props}
 		/>
 	);
@@ -87,7 +84,7 @@ function ToastDescription({
 	return (
 		<ToastPrimitive.Description
 			data-slot="toast-description"
-			className={cn("text-sm font-base text-foreground", className)}
+			className={cn("font-base text-foreground text-sm", className)}
 			{...props}
 		/>
 	);
@@ -172,7 +169,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
 	return (
 		<span
 			data-slot="toast-icon"
-			className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+			className="shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none"
 		>
 			{icon}
 		</span>
@@ -200,12 +197,15 @@ function ToastList() {
 function Toaster({
 	children,
 	toastManager = toast,
+	container,
 	...props
-}: ToastPrimitive.Provider.Props) {
+}: ToastPrimitive.Provider.Props & {
+	container?: HTMLElement | null;
+}) {
 	return (
 		<ToastProvider toastManager={toastManager} {...props}>
 			{children}
-			<ToastPortal>
+			<ToastPortal container={container ?? undefined}>
 				<ToastViewport>
 					<ToastList />
 				</ToastViewport>
@@ -218,17 +218,18 @@ const createToastManager = ToastPrimitive.createToastManager;
 const useToastManager = ToastPrimitive.useToastManager;
 
 export {
-	Toaster,
+	createToastManager,
 	Toast,
 	ToastAction,
 	ToastClose,
 	ToastContent,
 	ToastDescription,
+	Toaster,
+	ToastList,
 	ToastPortal,
 	ToastProvider,
 	ToastTitle,
 	ToastViewport,
-	createToastManager,
 	toast,
 	useToastManager,
 };
