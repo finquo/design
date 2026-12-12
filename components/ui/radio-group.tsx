@@ -2,11 +2,9 @@
 
 import { Radio as RadioPrimitive } from "@animate-ui/react/primitives/base-ui/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@animate-ui/react/primitives/base-ui/radio-group";
-import { Circle } from "lucide-react";
-
-import * as React from "react";
-
 import { cn } from "cn";
+import { Circle } from "lucide-react";
+import type * as React from "react";
 
 function RadioGroup({
 	className,
@@ -29,7 +27,7 @@ function RadioGroupItem({
 		<RadioPrimitive.Root
 			data-slot="radio-group-item"
 			className={cn(
-				"inline-flex aspect-square size-4 items-center justify-center rounded-full border-2 border-border text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-red-500 aria-invalid:text-red-500",
+				"inline-flex aspect-square size-4 items-center justify-center rounded-full border-2 border-border text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 aria-invalid:border-red-500 aria-invalid:text-red-500 data-disabled:cursor-not-allowed data-disabled:opacity-50",
 				className,
 			)}
 			{...props}
