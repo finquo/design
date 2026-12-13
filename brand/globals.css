@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@source "./";
+
+:root {
+	--brand-ink: #1a1640;
+	--brand-ink-2: #45416a;
+	--brand-muted: #6a678c;
+	--brand-line: #d4d1e6;
+	--brand-line-2: #b8b3d4;
+	--brand-surface: #f8f4ec;
+	--brand-paper: #ffffff;
+	--brand-primary: #5b3fd6;
+	--brand-primary-hover: #4a2fc4;
+	--brand-primary-soft: #efebff;
+	--brand-amber: #fdae27;
+	--brand-amber-soft: #fff3d6;
+	--brand-amber-ink: #7a4a00;
+	--brand-teal: #067a82;
+	--brand-teal-soft: #e2f6f7;
+	--brand-l1: #fdae27;
+	--brand-l2: #3b68fc;
+	--brand-l3: #714ade;
+	--brand-r-xl: 22px;
+	--brand-r-lg: 16px;
+	--brand-r: 12px;
+	--brand-r-sm: 10px;
+	--brand-lift:
+		0 1px 2px rgba(26, 22, 64, 0.06), 0 24px 60px -18px rgba(26, 22, 64, 0.28);
+}
+
+@theme inline {
+	--color-brand-ink: var(--brand-ink);
+	--color-brand-ink-2: var(--brand-ink-2);
+	--color-brand-muted: var(--brand-muted);
+	--color-brand-line: var(--brand-line);
+	--color-brand-line-2: var(--brand-line-2);
+	--color-brand-surface: var(--brand-surface);
+	--color-brand-paper: var(--brand-paper);
+	--color-brand-primary: var(--brand-primary);
+	--color-brand-primary-hover: var(--brand-primary-hover);
+	--color-brand-primary-soft: var(--brand-primary-soft);
+	--color-brand-amber: var(--brand-amber);
+	--color-brand-amber-soft: var(--brand-amber-soft);
+	--color-brand-amber-ink: var(--brand-amber-ink);
+	--color-brand-teal: var(--brand-teal);
+	--color-brand-teal-soft: var(--brand-teal-soft);
+	--color-brand-l1: var(--brand-l1);
+	--color-brand-l2: var(--brand-l2);
+	--color-brand-l3: var(--brand-l3);
+	--radius-brand-xl: var(--brand-r-xl);
+	--radius-brand-lg: var(--brand-r-lg);
+	--radius-brand: var(--brand-r);
+	--radius-brand-sm: var(--brand-r-sm);
+	--shadow-brand-lift: var(--brand-lift);
+}
