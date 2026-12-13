@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "./";
+@custom-variant dark (&:is(.dark *));
 
 :root {
 	--brand-ink: #1a1640;
@@ -26,6 +27,26 @@
 	--brand-r-sm: 10px;
 	--brand-lift:
 		0 1px 2px rgba(26, 22, 64, 0.06), 0 24px 60px -18px rgba(26, 22, 64, 0.28);
+}
+
+.dark {
+	--brand-ink: #f4f2ff;
+	--brand-ink-2: #c9c5e3;
+	--brand-muted: #9b96bc;
+	--brand-line: #2d285c;
+	--brand-line-2: #3e3878;
+	--brand-surface: #131030;
+	--brand-paper: #1a1640;
+	--brand-primary: #745af2;
+	--brand-primary-hover: #866ff7;
+	--brand-primary-soft: rgba(116, 90, 242, 0.18);
+	--brand-amber: #fdae27;
+	--brand-amber-soft: rgba(253, 174, 39, 0.16);
+	--brand-amber-ink: #ffd17a;
+	--brand-teal: #2dd4bf;
+	--brand-teal-soft: rgba(45, 212, 191, 0.14);
+	--brand-lift:
+		0 1px 2px rgba(0, 0, 0, 0.35), 0 24px 60px -18px rgba(0, 0, 0, 0.65);
 }
 
 @theme inline {
