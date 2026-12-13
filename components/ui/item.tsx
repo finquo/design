@@ -32,6 +32,7 @@ const itemVariants = cva(
 				violet: "bg-chart-3 text-main-foreground",
 				orange: "bg-chart-4 text-foreground",
 				teal: "bg-chart-5 text-black",
+				red: "bg-red-500 text-white",
 			},
 			size: {
 				default: "gap-3.5 px-4 py-3.5",
