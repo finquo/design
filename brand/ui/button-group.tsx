@@ -7,14 +7,31 @@ const buttonGroupVariants = cva(
 	{
 		variants: {
 			orientation: {
-				horizontal:
-					"[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none",
-				vertical:
-					"flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none",
+				horizontal: "",
+				vertical: "flex-col",
+			},
+			wrap: {
+				true: "flex-wrap gap-1.5",
+				false: "",
 			},
 		},
+		compoundVariants: [
+			{
+				orientation: "horizontal",
+				wrap: false,
+				class:
+					"[&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none",
+			},
+			{
+				orientation: "vertical",
+				wrap: false,
+				class:
+					"[&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none",
+			},
+		],
 		defaultVariants: {
 			orientation: "horizontal",
+			wrap: false,
 		},
 	},
 );
@@ -22,6 +39,7 @@ const buttonGroupVariants = cva(
 function ButtonGroup({
 	className,
 	orientation,
+	wrap,
 	...props
 }: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
 	return (
@@ -30,7 +48,7 @@ function ButtonGroup({
 			role="group"
 			data-slot="button-group"
 			data-orientation={orientation}
-			className={cn(buttonGroupVariants({ orientation }), className)}
+			className={cn(buttonGroupVariants({ orientation, wrap }), className)}
 			{...props}
 		/>
 	);

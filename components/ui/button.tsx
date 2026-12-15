@@ -13,6 +13,8 @@ const buttonVariants = cva(
 				noShadow: "border-2 border-border bg-main text-main-foreground",
 				neutral:
 					"border-2 border-border bg-secondary-background text-foreground shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none",
+				neutralNoShadow:
+					"border-2 border-border bg-secondary-background text-foreground",
 				amber:
 					"border-2 border-border bg-chart-2 text-black shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none",
 				violet:
@@ -28,10 +30,12 @@ const buttonVariants = cva(
 			},
 			size: {
 				default: "h-10 px-4 py-2",
+				xxs: "h-7 gap-1 px-2 text-xs [&_svg]:size-3",
 				xs: "h-8 gap-1.5 px-2.5 text-xs [&_svg]:size-3.5",
 				sm: "h-9 px-3",
 				lg: "h-11 px-8",
 				icon: "size-10",
+				"icon-xxs": "size-7 [&_svg]:size-3",
 				"icon-xs": "size-8 [&_svg]:size-3.5",
 				"icon-sm": "size-9",
 				"icon-lg": "size-11",

@@ -1,6 +1,5 @@
-import * as React from "react";
-
 import { cn } from "cn";
+import type * as React from "react";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
 	return (
@@ -21,7 +20,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 	return (
 		<thead
 			data-slot="table-header"
-			className={cn("[&_tr]:border-b-2 [&_tr]:border-border", className)}
+			className={cn("[&_tr]:border-border [&_tr]:border-b-2", className)}
 			{...props}
 		/>
 	);
@@ -42,7 +41,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
 		<tfoot
 			data-slot="table-footer"
 			className={cn(
-				"border-t-2 border-border bg-background font-base text-foreground last:[&>tr]:border-b-0",
+				"border-border border-t-2 bg-background font-base text-foreground last:[&>tr]:border-b-0",
 				className,
 			)}
 			{...props}
@@ -55,7 +54,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
 		<tr
 			data-slot="table-row"
 			className={cn(
-				"border-b-2 border-border transition-colors text-foreground bg-background font-base data-[state=selected]:bg-main data-[state=selected]:text-main-foreground",
+				"border-border border-b-2 bg-background font-base text-foreground transition-colors data-[state=selected]:bg-main data-[state=selected]:text-main-foreground",
 				className,
 			)}
 			{...props}
@@ -81,7 +80,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
 		<td
 			data-slot="table-cell"
 			className={cn(
-				"p-4 align-middle [&:has([role=checkbox])]:pr-0",
+				"p-2 align-middle lg:p-4 [&:has([role=checkbox])]:pr-0",
 				className,
 			)}
 			{...props}
@@ -96,7 +95,7 @@ function TableCaption({
 	return (
 		<caption
 			data-slot="table-caption"
-			className={cn("mt-4 text-sm text-foreground font-base", className)}
+			className={cn("mt-4 font-base text-foreground text-sm", className)}
 			{...props}
 		/>
 	);
@@ -104,11 +103,11 @@ function TableCaption({
 
 export {
 	Table,
-	TableHeader,
 	TableBody,
+	TableCaption,
+	TableCell,
 	TableFooter,
 	TableHead,
+	TableHeader,
 	TableRow,
-	TableCell,
-	TableCaption,
 };
