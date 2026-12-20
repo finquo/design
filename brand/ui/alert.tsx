@@ -10,6 +10,8 @@ const alertVariants = cva(
 				default: "bg-brand-paper text-brand-ink",
 				primarySoft:
 					"border-brand-primary/20 bg-brand-primary-soft text-brand-ink",
+				warning:
+					"border-brand-amber/30 bg-brand-amber-soft text-brand-amber-ink",
 				destructive: "border-red-500/30 bg-red-500 text-white",
 			},
 		},
