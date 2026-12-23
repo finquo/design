@@ -1,10 +1,15 @@
 "use client";
 
 import { cn } from "cn";
-import { countries, currencies } from "country-data-list";
 import { GlobeIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-import flags from "react-phone-number-input/flags";
+import { getCountry } from "world-codes/countries";
+import {
+	currencies,
+	getCurrency,
+	searchCurrencies,
+} from "world-codes/currencies";
+import type { CurrencyCode } from "world-codes/type";
 import {
 	Combobox,
 	ComboboxContent,
@@ -14,84 +19,34 @@ import {
 	ComboboxList,
 	ComboboxTrigger,
 } from "#/ui/combobox";
-import { ScrollArea } from "#/ui/scroll-area";
 
 type CurrencyOption = {
-	code: string;
+	code: CurrencyCode;
 	name: string;
 	symbol: string;
 	country: string;
 	countryName: string;
+	flag: string;
 };
 
-// Currencies shared by several countries have no obvious flag. Pick the one a
-// user would expect instead of the first country that happens to list it.
-const REPRESENTATIVE_COUNTRIES: Record<string, string> = {
-	ANG: "CW",
-	AUD: "AU",
-	BWP: "BW",
-	CHF: "CH",
-	DKK: "DK",
-	EGP: "EG",
-	EUR: "EU",
-	GBP: "GB",
-	ILS: "IL",
-	INR: "IN",
-	JOD: "JO",
-	MAD: "MA",
-	NOK: "NO",
-	NZD: "NZ",
-	USD: "US",
-	XAF: "CM",
-	XCD: "AG",
-	XOF: "SN",
-	XPF: "PF",
-	ZAR: "ZA",
-};
-
-const COUNTRY_NAMES = new Map(
-	countries.all.map((country) => [country.alpha2, country.name]),
-);
-
-const COUNTRY_BY_CURRENCY = new Map<string, string>();
-for (const country of countries.all) {
-	if (!flags[country.alpha2 as keyof typeof flags]) continue;
-	for (const code of country.currencies) {
-		if (!COUNTRY_BY_CURRENCY.has(code)) {
-			COUNTRY_BY_CURRENCY.set(code, country.alpha2);
-		}
-	}
-}
-for (const [code, country] of Object.entries(REPRESENTATIVE_COUNTRIES)) {
-	COUNTRY_BY_CURRENCY.set(code, country);
-}
-
-// Only currencies still used by a country are listed: the package also carries
-// withdrawn and special ISO codes (HRK, XAU, XXX, ...) that no picker needs.
-const CURRENCIES: CurrencyOption[] = currencies.all
+const CURRENCIES: CurrencyOption[] = currencies
 	.flatMap((currency) => {
-		const country = COUNTRY_BY_CURRENCY.get(currency.code);
-		const countryName = country ? COUNTRY_NAMES.get(country) : undefined;
-
-		if (!country || !countryName) return [];
-
+		if (currency.type !== "fiat") return [];
+		const mainCountry = currency.main ? getCountry(currency.main) : undefined;
 		return [
 			{
 				code: currency.code,
 				name: currency.name,
-				symbol: currency.symbol ?? currency.code,
-				country,
-				countryName,
+				symbol: currency.symbol,
+				country: mainCountry?.code ?? "",
+				countryName: mainCountry?.name ?? "",
+				flag: mainCountry?.flag ?? "",
 			},
 		];
 	})
 	.sort((a, b) => a.code.localeCompare(b.code));
 
-function matchesCurrency(currency: CurrencyOption, query: string) {
-	const haystack =
-		`${currency.code} ${currency.name} ${currency.symbol} ${currency.countryName}`.toLowerCase();
-	return haystack.includes(query);
-}
+const CURRENCY_BY_CODE = new Map(CURRENCIES.map((c) => [c.code, c]));
 
 type CurrencySelectProps = {
 	value?: string | null;
@@ -131,16 +86,29 @@ function CurrencySelect({
 		return CURRENCIES.filter((currency) => allowed.has(currency.code));
 	}, [options]);
 
-	const selectedCurrency =
-		CURRENCIES.find((currency) => currency.code === value) ?? null;
+	const selectedCurrency = value
+		? (CURRENCY_BY_CODE.get(value as CurrencyCode) ?? null)
+		: null;
 
 	const filteredCurrencies = useMemo(() => {
-		const query = searchValue.trim().toLowerCase();
+		const query = searchValue.trim();
 		if (!query) return allowedCurrencies;
 
-		return allowedCurrencies.filter((currency) =>
-			matchesCurrency(currency, query),
+		const allowedCodes = new Set(allowedCurrencies.map((c) => c.code));
+		const matched = searchCurrencies(query).flatMap((currency) => {
+			if (!allowedCodes.has(currency.code)) return [];
+			const opt = CURRENCY_BY_CODE.get(currency.code);
+			return opt ? [opt] : [];
+		});
+
+		const lower = query.toLowerCase();
+		const byCountry = allowedCurrencies.filter(
+			(c) =>
+				c.countryName.toLowerCase().includes(lower) &&
+				!matched.some((m) => m.code === c.code),
 		);
+
+		return [...matched, ...byCountry];
 	}, [allowedCurrencies, searchValue]);
 
 	const items = filteredCurrencies.map((currency) => ({
@@ -155,7 +123,7 @@ function CurrencySelect({
 			value={value ?? null}
 			onValueChange={(next: string | null) => {
 				if (!next) return;
-				onChange?.(next, COUNTRY_BY_CURRENCY.get(next) ?? "");
+				onChange?.(next, getCurrency(next)?.main ?? "");
 			}}
 		>
 			<ComboboxTrigger
@@ -170,7 +138,7 @@ function CurrencySelect({
 				{selectedCurrency ? (
 					<>
 						<CurrencyFlag
-							country={selectedCurrency.country}
+							flag={selectedCurrency.flag}
 							name={selectedCurrency.countryName}
 						/>
 						<span className="font-heading text-xs">
@@ -187,68 +155,43 @@ function CurrencySelect({
 			</ComboboxTrigger>
 			<ComboboxContent className={popupClassName}>
 				<ComboboxInput
-					className="!m-0 !rounded-none !border-none !bg-transparent !p-0 !ring-0 outline-none"
 					placeholder={searchPlaceholder}
 					value={searchValue}
-					onChange={(event) => setSearchValue(event.target.value)}
-					showTrigger={false}
+					onValueChange={setSearchValue}
 				/>
-				<ComboboxEmpty className="px-4 py-2.5">{emptyMessage}</ComboboxEmpty>
-				{/* The rows scroll inside the list's own max height, its per-style
-            padding moved inside, so the last currency can be reached; the list
-            itself must not scroll too. Not rendered while nothing matches: an
-            emptied scroll area kept its old thumb below the popup. */}
-				<ComboboxList className="p-0">
-					{filteredCurrencies.length > 0 && (
-						<div className="relative flex max-h-[inherit]">
-							<div className="flex max-h-[inherit] w-full scroll-pt-2 scroll-pb-2 flex-col overscroll-contain p-1">
-								<ScrollArea
-									className={cn(
-										"size-full min-h-0 **:data-[slot=scroll-area-scrollbar]:m-0 [&_[data-slot=scroll-area-viewport]]:h-full [&_[data-slot=scroll-area-viewport]]:overscroll-contain",
-										scrollAreaClassName,
-									)}
-								>
-									{filteredCurrencies.map((currency) => (
-										<ComboboxItem
-											key={currency.code}
-											value={currency.code}
-											className="gap-2"
-										>
-											<CurrencyFlag
-												country={currency.country}
-												name={currency.countryName}
-											/>
-											<span className="w-9 font-heading text-xs">
-												{currency.code}
-											</span>
-											<span className="flex-1 truncate text-sm">
-												{currency.name}
-											</span>
-											<span className="text-foreground/60 text-sm">
-												{currency.symbol}
-											</span>
-										</ComboboxItem>
-									))}
-								</ScrollArea>
-							</div>
-						</div>
-					)}
+				<ComboboxList className={scrollAreaClassName}>
+					<ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
+					{filteredCurrencies.map((currency) => (
+						<ComboboxItem
+							key={currency.code}
+							value={currency.code}
+							className="gap-2"
+						>
+							<CurrencyFlag flag={currency.flag} name={currency.countryName} />
+							<span className="w-9 font-heading text-xs">{currency.code}</span>
+							<span className="flex-1 truncate text-sm">{currency.name}</span>
+							<span className="text-foreground/60 text-sm">
+								{currency.symbol}
+							</span>
+						</ComboboxItem>
+					))}
 				</ComboboxList>
 			</ComboboxContent>
 		</Combobox>
 	);
 }
 
-function CurrencyFlag({ country, name }: { country: string; name: string }) {
-	const Flag = flags[country as keyof typeof flags];
-
+function CurrencyFlag({ flag, name }: { flag: string; name: string }) {
+	if (!flag) {
+		return <GlobeIcon className="size-4 shrink-0 opacity-60" />;
+	}
 	return (
-		<span className="flex h-4 w-4 shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-full! [&_svg:not([class*='size-'])]:rounded-[5px]">
-			{Flag ? (
-				<Flag title={name} />
-			) : (
-				<GlobeIcon className="size-4 opacity-60" />
-			)}
+		<span
+			role="img"
+			aria-label={name || "Flag"}
+			className="flex size-4 shrink-0 items-center justify-center text-base leading-none"
+		>
+			{flag}
 		</span>
 	);
 }

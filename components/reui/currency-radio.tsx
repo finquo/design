@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { countries, currencies } from "country-data-list";
 import { GlobeIcon } from "lucide-react";
 import * as React from "react";
-import flags from "react-phone-number-input/flags";
+import { getCountry } from "world-codes/countries";
+import { getCurrency } from "world-codes/currencies";
+import type { CurrencyCode } from "world-codes/type";
 import { FieldLabel } from "#/ui/field";
 import { RadioGroup, RadioGroupItem } from "#/ui/radio-group";
 
@@ -12,47 +13,34 @@ type CurrencyRadioProps = Omit<
 	React.ComponentProps<typeof RadioGroup>,
 	"children"
 > & {
-	countryCodes: readonly string[];
+	currencyCodes: readonly CurrencyCode[];
 	className?: string;
 };
 
-const COUNTRY_BY_ALPHA2 = new Map(
-	countries.all.map((country) => [country.alpha2, country]),
-);
-
-const CURRENCY_BY_CODE = new Map(
-	currencies.all.map((currency) => [currency.code, currency]),
-);
-
 function CurrencyRadio({
-	countryCodes,
+	currencyCodes,
 	className,
 	...props
 }: CurrencyRadioProps) {
 	const baseId = React.useId();
 
 	const items = React.useMemo(() => {
-		return countryCodes.flatMap((alpha2) => {
-			const code = alpha2.toUpperCase();
-			const country = COUNTRY_BY_ALPHA2.get(code);
-			const currencyCode = country?.currencies[0];
-			const currency = currencyCode
-				? CURRENCY_BY_CODE.get(currencyCode)
-				: undefined;
+		return currencyCodes.flatMap((code) => {
+			const currency = getCurrency(code);
+			if (!currency) return [];
 
-			if (!country || !currencyCode || !currency) return [];
-
+			const mainCountry = currency.main ? getCountry(currency.main) : undefined;
 			return [
 				{
-					country: country.alpha2,
-					countryName: country.name,
 					code: currency.code,
 					name: currency.name,
-					symbol: currency.symbol ?? currency.code,
+					symbol: currency.symbol,
+					flag: mainCountry?.flag ?? "",
+					countryName: mainCountry?.name ?? "",
 				},
 			];
 		});
-	}, [countryCodes]);
+	}, [currencyCodes]);
 
 	return (
 		<RadioGroup
@@ -60,8 +48,7 @@ function CurrencyRadio({
 			{...props}
 		>
 			{items.map((item) => {
-				const id = `${baseId}-${item.country}-${item.code}`;
-				const Flag = flags[item.country as keyof typeof flags];
+				const id = `${baseId}-${item.code}`;
 
 				return (
 					<FieldLabel
@@ -70,13 +57,17 @@ function CurrencyRadio({
 						className="flex cursor-pointer items-center gap-2.5 rounded-base border-2 border-border bg-secondary-background px-3 py-2.5 font-base text-foreground text-sm transition-colors has-data-disabled:cursor-not-allowed has-data-checked:border-black has-data-checked:bg-main/15 has-data-disabled:opacity-50"
 					>
 						<RadioGroupItem id={id} value={item.code} />
-						<span className="flex size-4 shrink-0 items-center justify-center [&_svg:not([class*='size-'])]:size-full! [&_svg:not([class*='size-'])]:rounded-[5px]">
-							{Flag ? (
-								<Flag title={item.countryName} />
-							) : (
-								<GlobeIcon className="size-4 opacity-60" />
-							)}
-						</span>
+						{item.flag ? (
+							<span
+								role="img"
+								aria-label={item.countryName || item.code}
+								className="flex size-4 shrink-0 items-center justify-center text-base leading-none"
+							>
+								{item.flag}
+							</span>
+						) : (
+							<GlobeIcon className="size-4 shrink-0 opacity-60" />
+						)}
 						<span className="font-heading text-xs">{item.code}</span>
 						<span className="flex-1 truncate">{item.name}</span>
 						<span className="text-foreground/60">{item.symbol}</span>
