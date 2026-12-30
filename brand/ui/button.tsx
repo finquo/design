@@ -19,6 +19,7 @@ const buttonVariants = cva(
 				amber: "bg-brand-amber text-brand-amber-ink hover:bg-brand-amber/90",
 				teal: "bg-brand-teal text-white hover:bg-brand-teal/90",
 				ghost: "text-brand-ink hover:bg-brand-primary-soft",
+				destructive: "bg-red-500 text-white hover:bg-red-600",
 			},
 			size: {
 				default: "h-10 px-4 py-2",
